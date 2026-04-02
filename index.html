@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Mail For You🤍</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Pinyon+Script&family=Montserrat:wght@300;400;600&family=Playfair+Display:ital,wght@0,400;1,400&display=swap');
+
+        :root {
+            --deep-red: #8B0000;
+            --flap-red: #660000;
+            --off-white: #fdfaf6;
+            --text-dark: #1a1a1a;
+            --shadow: rgba(0, 0, 0, 0.15);
+        }
+
+        * { box-sizing: border-box; transition: all 0.3s ease; -webkit-tap-highlight-color: transparent; }
+
+        body {
+            margin: 0;
+            background-color: var(--off-white);
+            color: var(--text-dark);
+            font-family: 'Montserrat', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            position: fixed;
+            width: 100%;
+        }
+
+        /* --- Background --- */
+        .heart-bg { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; }
+        .floating-sparkle { position: absolute; fill: var(--deep-red); opacity: 0.3; animation: float 6s linear infinite; }
+        @keyframes float {
+            0% { transform: translateY(110vh) scale(0); opacity: 0; }
+            100% { transform: translateY(-10vh) scale(1.2); opacity: 0; }
+        }
+
+        .container { position: relative; z-index: 10; width: 100%; height: 100%; display: flex; justify-content: center; align-items: center; }
+
+        .page { 
+            display: none; opacity: 0; width: 100%; height: 100%; 
+            flex-direction: column; align-items: center; justify-content: center; padding: 20px;
+        }
+        .page.active { display: flex; animation: fadeIn 0.8s forwards; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* --- Page 1: Envelope --- */
+        .env-scaling-wrapper { transform: scale(0.9); }
+        .envelope-wrapper { position: relative; cursor: pointer; width: 300px; height: 200px; perspective: 1000px; }
+        .envelope { position: absolute; bottom: 0; width: 100%; height: 100%; background: var(--deep-red); border-radius: 0 0 8px 8px; z-index: 10; box-shadow: 0 10px 30px var(--shadow); }
+        .flap { 
+            position: absolute; top: 0; width: 0; height: 0; 
+            border-left: 150px solid transparent; border-right: 150px solid transparent; 
+            border-top: 110px solid var(--flap-red); transform-origin: top; z-index: 25; 
+        }
+        .heart-seal-svg { position: absolute; top: 40%; left: 50%; width: 50px; transform: translateX(-50%); z-index: 30; fill: white; filter: drop-shadow(0 2px 4px rgba(0,0,0,0.2)); }
+        
+        .zoom-effect { transform: scale(4) translateY(40px) !important; opacity: 0; pointer-events: none; transition: 1.5s ease-in; }
+        .zoom-effect .flap { transform: rotateX(180deg); }
+
+        /* --- Page 2: Keypad (Circular Keys) --- */
+        .keypad { display: grid; grid-template-columns: repeat(3, 75px); gap: 12px; justify-content: center; margin-top: 10px; }
+        .key { background: white; border: 1px solid #eee; border-radius: 50%; width: 75px; height: 75px; display: flex; align-items: center; justify-content: center; font-size: 1.3rem; font-weight: 600; color: var(--deep-red); cursor: pointer; }
+        .key:active { background: var(--deep-red); color: white; transform: scale(0.9); }
+        .key-del { font-size: 0.9rem; font-weight: 400; background: #fff5f5; }
+        
+        .hint-note { margin: 15px 0; font-size: 0.75rem; color: #666; background: #fff1f1; padding: 12px; border-radius: 12px; border-left: 4px solid var(--deep-red); width: 100%; max-width: 250px;}
+
+        /* --- Page 3: Journey Carousel --- */
+        .carousel-outer { position: relative; width: 100%; display: flex; align-items: center; margin: 10px 0; }
+        .timeline { 
+            display: flex; overflow-x: auto; scroll-snap-type: x mandatory; 
+            width: 100%; gap: 30px; padding: 20px 0; scrollbar-width: none; 
+            scroll-behavior: smooth; 
+            padding-left: calc(50% - 130px); padding-right: calc(50% - 130px);
+        }
+        .timeline::-webkit-scrollbar { display: none; }
+        
+        .timeline-item { flex: 0 0 260px; scroll-snap-align: center; display: flex; flex-direction: column; align-items: center; }
+
+        .nav-btn {
+            position: absolute; top: 55%; transform: translateY(-50%);
+            background: white; border: 1px solid var(--deep-red); color: var(--deep-red);
+            width: 40px; height: 40px; border-radius: 50%; z-index: 30;
+            display: flex; align-items: center; justify-content: center; font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .btn-prev { left: 10px; }
+        .btn-next { right: 10px; }
+
+        .card-container { width: 100%; aspect-ratio: 3/4; perspective: 1000px; margin: 10px 0; }
+        .card-inner { position: relative; width: 100%; height: 100%; transition: transform 0.6s; transform-style: preserve-3d; }
+        .card-container.flipped .card-inner { transform: rotateY(180deg); }
+        .card-front, .card-back { position: absolute; width: 100%; height: 100%; backface-visibility: hidden; border-radius: 15px; overflow: hidden; box-shadow: 0 8px 25px var(--shadow); }
+        .card-front img { width: 100%; height: 100%; object-fit: cover; }
+        .card-back { background: white; transform: rotateY(180deg); padding: 20px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 0.85rem; line-height: 1.5; color: #444; border: 1px solid #eee; }
+
+        /* --- Navigation Buttons (8px Rounded) --- */
+        .script-font { font-family: 'Pinyon Script', cursive; color: var(--deep-red); text-align: center; }
+        .btn-group { display: flex; gap: 15px; margin-top: 15px; }
+        
+        .btn-primary { background: var(--deep-red); color: white; border: none; padding: 12px 30px; border-radius: 8px; font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase; font-weight: 600; cursor: pointer; }
+        .btn-secondary { background: transparent; color: var(--deep-red); border: 1px solid var(--deep-red); padding: 10px 20px; border-radius: 8px; font-size: 0.75rem; text-transform: uppercase; cursor: pointer; }
+
+        #final-message-container { background: white; padding: 25px; border-radius: 15px; border-left: 5px solid var(--deep-red); box-shadow: 0 15px 40px var(--shadow); width: 90%; max-width: 360px; }
+        #final-message { font-family: 'Playfair Display', serif; font-size: 0.95rem; line-height: 1.8; font-style: italic; color: #222; }
+        .cupid-img { width: 90px; margin-top: 15px; }
+    </style>
+</head>
+<body>
+
+    <div class="heart-bg" id="heartBg"></div>
+
+    <div class="container">
+        <div id="page1" class="page active">
+            <div class="env-scaling-wrapper">
+                <div class="envelope-wrapper" id="env" onclick="handleOpen()">
+                    <div class="flap"></div>
+                    <div class="envelope"></div>
+                    <svg class="heart-seal-svg" viewBox="0 0 32 32"><path d="M16 28.5C16 28.5 2 19 2 9.5C2 5.5 5 2.5 9 2.5C11.5 2.5 14 4 16 6.5C18 4 20.5 2.5 23 2.5C27 2.5 30 5.5 30 9.5C30 19 16 28.5 16 28.5Z"/></svg>
+                </div>
+            </div>
+            <h1 class="script-font" style="font-size: 2.8rem; margin-top: 20px;">Mail For You</h1>
+            <p style="font-size: 0.6rem; letter-spacing: 3px; color: #aaa;">TAP TO OPEN</p>
+        </div>
+
+        <div id="page2" class="page">
+            <h1 class="script-font" style="font-size: 2.8rem;">Secret Key</h1>
+            <div id="pin-display" style="font-size: 2.2rem; letter-spacing: 12px; color: var(--deep-red); font-weight: bold; margin: 10px 0;">____</div>
+            <div class="keypad">
+                <div class="key" onclick="press(1)">1</div><div class="key" onclick="press(2)">2</div><div class="key" onclick="press(3)">3</div>
+                <div class="key" onclick="press(4)">4</div><div class="key" onclick="press(5)">5</div><div class="key" onclick="press(6)">6</div>
+                <div class="key" onclick="press(7)">7</div><div class="key" onclick="press(8)">8</div><div class="key" onclick="press(9)">9</div>
+                <div style="width:75px"></div><div class="key" onclick="press(0)">0</div><div class="key key-del" onclick="del()">DEL</div>
+            </div>
+            <div class="hint-note"><strong>HINT:</strong> Enter the year we officially started our bond. 🤍</div>
+            <button class="btn-secondary" onclick="goToPage(1)">Back</button>
+        </div>
+
+        <div id="page3" class="page">
+            <h1 class="script-font" style="font-size: 3rem; margin-bottom: 0;">Ruin the Friendship?</h1>
+            <p style="font-size: 0.65rem; color: #999; margin-bottom: 10px;">TAP THE CARDS TO SEE CAPTIONS</p>
+            
+            <div class="carousel-outer">
+                <button class="nav-btn btn-prev" onclick="scrollCarousel(-1)">&#10094;</button>
+                <div class="timeline" id="timeline">
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">The Beginning</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="beginning.jpg" alt="Beginning"></div>
+                                <div class="card-back">Where it all began— a simple, fleeting moment that quietly grew into something meaningful, something I know I’ll carry with me, always.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">Our Very First Date</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="first-date.PNG" alt="First Date"></div>
+                                <div class="card-back">The moment you asked me to go out, it felt like the world quietly shifted— as if something I had been waiting for finally found its way to me.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">Small Things</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="small-thingss.jpg" alt="Small Things"></div>
+                                <div class="card-back">You have no idea how the quiet things you do— those gentle acts of service— make me fall apart in the softest way, every single time.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">The Bond</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="quality-time.jpg" alt="The Bond"></div>
+                                <div class="card-back">Even the simplest tambay with you turns into something I carry home with a smile— a quiet kind of happiness I find myself coming back to, every time.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">Random Dates</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="simple-date.jpg" alt="Dates"></div>
+                                <div class="card-back">It doesn’t matter where we are or what’s on the plate—all that matters is that I’m sharing it with you.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">Quality Time</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="latest-date.jpg" alt="Support"></div>
+                                <div class="card-back">No matter how much time I spend with you, I always end up wanting more.</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">She feels Loved</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="valentines.jpg" alt="Valentines"></div>
+                                <div class="card-back">Thank you for making me feel special in the meaningful ways that truly matter 🤍</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="timeline-item">
+                        <span class="script-font" style="font-size: 1.8rem;">Growing</span>
+                        <div class="card-container" onclick="this.classList.toggle('flipped')">
+                            <div class="card-inner">
+                                <div class="card-front"><img src="birthday.jpg" alt="Growing"></div>
+                                <div class="card-back">To more years of spending our birthdays together. I'm excited for all the memories we haven't made yet!</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <button class="nav-btn btn-next" onclick="scrollCarousel(1)">&#10095;</button>
+            </div>
+
+            <div class="btn-group">
+                <button class="btn-primary" onclick="goToPage(4)">Continue</button>
+                <button class="btn-secondary" onclick="goToPage(2)">Back</button>
+            </div>
+        </div>
+
+        <div id="page4" class="page">
+            <h1 class="script-font" style="font-size: 2.8rem;">Risk It All</h1>
+            <div id="final-message-container"><div id="final-message"></div></div>
+            <img src="cupid.png" alt="Cupid" class="cupid-img">
+            <button class="btn-secondary" style="margin-top:10px" onclick="goToPage(3)">Back</button>
+        </div>
+    </div>
+
+    <script>
+        function createSparkles() {
+            const bg = document.getElementById('heartBg');
+            const sparkle = document.createElement('div');
+            sparkle.className = 'floating-sparkle';
+            sparkle.innerHTML = `<svg viewBox="0 0 512 512" width="10"><path d="M256 0c15 119 122 226 241 241-119 15-226 122-241 241-15-119-122-226-241-241 119-15 226-122 241-241z"/></svg>`;
+            sparkle.style.left = Math.random() * 100 + 'vw';
+            sparkle.style.animationDuration = (Math.random() * 3 + 4) + 's';
+            bg.appendChild(sparkle);
+            setTimeout(() => sparkle.remove(), 6000);
+        }
+        setInterval(createSparkles, 600);
+
+        let currentPIN = "";
+        const correctPIN = "2025"; 
+        const messageText = "I hate having to decide or choose between things, pero pagdating sa'yo, the choice feels easy. I wholeheartedly choose to love you and keep choosing you despite the odds. And yes—I want to remain involved with you too.";
+
+        function handleOpen() {
+            document.getElementById('env').classList.add('zoom-effect');
+            setTimeout(() => goToPage(2), 1400); 
+        }
+
+        function goToPage(pageNum) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page${pageNum}`).classList.add('active');
+            if(pageNum === 4) setTimeout(startTyping, 500);
+        }
+
+        function scrollCarousel(dir) {
+            const tl = document.getElementById('timeline');
+            tl.scrollBy({ left: dir * 290, behavior: 'smooth' });
+        }
+
+        function press(num) {
+            if(currentPIN.length < 4) {
+                currentPIN += num;
+                updateDisplay();
+                if(currentPIN === correctPIN) setTimeout(() => goToPage(3), 400);
+                else if (currentPIN.length === 4) setTimeout(() => { currentPIN = ""; updateDisplay(); }, 500);
+            }
+        }
+
+        function del() { currentPIN = currentPIN.slice(0, -1); updateDisplay(); }
+        function updateDisplay() { document.getElementById('pin-display').innerText = currentPIN.padEnd(4, '_'); }
+
+        function startTyping() {
+            const display = document.getElementById('final-message');
+            let i = 0; display.innerHTML = "";
+            function type() {
+                if (i < messageText.length) {
+                    display.innerHTML += messageText.charAt(i);
+                    i++; setTimeout(type, 50);
+                }
+            }
+            type();
+        }
+    </script>
+</body>
+</html>
